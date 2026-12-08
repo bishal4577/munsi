@@ -1,6 +1,7 @@
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../context/ThemeContext';
@@ -17,13 +18,33 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const TAB_ICONS = {
+  Dashboard: { focused: 'view-dashboard', unfocused: 'view-dashboard-outline' },
+  Ledger: { focused: 'wallet', unfocused: 'wallet-outline' },
+  Transactions: { focused: 'swap-horizontal-bold', unfocused: 'swap-horizontal' },
+  Reports: { focused: 'chart-box', unfocused: 'chart-box-outline' },
+  Settings: { focused: 'cog', unfocused: 'cog-outline' },
+};
+
 function MainTabs({ navigation }) {
+  const { paperTheme, isDark } = useAppTheme();
+
   return (
     <View style={styles.flex}>
       <Tab.Navigator
-        screenOptions={{
+        screenOptions={({ route }) => ({
           headerShown: true,
-        }}
+          tabBarActiveTintColor: paperTheme.colors.primary,
+          tabBarInactiveTintColor: isDark ? '#94a3b8' : '#64748b',
+          tabBarIcon: ({ focused, color, size }) => {
+            const pair = TAB_ICONS[route.name] || {
+              focused: 'circle',
+              unfocused: 'circle-outline',
+            };
+            const iconName = focused ? pair.focused : pair.unfocused;
+            return <MaterialCommunityIcons name={iconName} size={size} color={color} />;
+          },
+        })}
       >
         <Tab.Screen name="Dashboard" component={DashboardScreen} />
         <Tab.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Accounts' }} />
