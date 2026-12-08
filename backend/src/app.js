@@ -4,49 +4,90 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 
+const env = require('./config/env');
+const { query } = require('./config/db');
+const verifyCsrf = require('./middlewares/csrf');
+const errorHandler = require('./middlewares/errorHandler');
+const authRoutes = require('./routes/auth.routes');
+
 const app = express();
 
+/* ============================================================================
+ * 1. GLOBAL SECURITY & PARSING MIDDLEWARES
+ *    IMPORTANT: Security headers, CORS, body parsers, and cookie parsers MUST
+ *    be registered BEFORE any route handlers so every incoming request is
+ *    sanitized, parsed, and checked consistently.
+ * ========================================================================== */
+
+// Sets secure HTTP response headers (XSS, clickjacking, MIME-sniffing protection)
 app.use(helmet());
-//using middleware to allow requests from the frontend
+
+// Allows Web (Vite) and Mobile (Expo) origins with credentials (cookies) enabled
 app.use(
   cors({
-    origin: process.env.CORS_ORIGINS
-      ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
-      : ['http://localhost:5173', 'http://localhost:8081'],
+    origin: env.security.corsOrigins,
     credentials: true,
   })
 );
 
+// Parses JSON and URL-encoded bodies; 1MB limit protects against large-payload DoS
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Parses Cookie headers into `req.cookies` BEFORE CSRF and auth middlewares run
 app.use(cookieParser());
 
-if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'));
+// Logs HTTP requests in development/production; silenced during automated tests
+if (!env.isTest) {
+  app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 }
 
-app.get('/api/v1/health', (req, res) => {
+/* ============================================================================
+ * 2. PUBLIC HEALTH-CHECK ROUTE
+ *    Registered before CSRF so load balancers / uptime monitors can probe freely.
+ * ========================================================================== */
+app.get('/api/v1/health', async (req, res) => {
+  let dbStatus = 'ok';
+  try {
+    await query('SELECT 1');
+  } catch {
+    dbStatus = 'unavailable';
+  }
+
   res.status(200).json({
     status: 'ok',
     service: 'munsi-backend',
+    database: dbStatus,
     timestamp: new Date().toISOString(),
   });
 });
 
+/* ============================================================================
+ * 3. CSRF PROTECTION FOR COOKIE-AUTHENTICATED WEB REQUESTS
+ *    Runs after health check and cookieParser, and BEFORE all API v1 routes.
+ *    Mobile clients using Authorization: Bearer tokens bypass cookie CSRF checks.
+ * ========================================================================== */
+app.use('/api/v1', verifyCsrf);
+
+/* ============================================================================
+ * 4. API v1 ROUTING
+ *    Mount modular feature routers under /api/v1/<resource>.
+ * ========================================================================== */
+app.use('/api/v1/auth', authRoutes);
+
+/* ============================================================================
+ * 5. 404 FALLBACK & CENTRALIZED ERROR HANDLER
+ *    CRITICAL: Both must be registered AFTER all routes. The 4-argument
+ *    `errorHandler(err, req, res, next)` must be the very last middleware.
+ * ========================================================================== */
 app.use((req, res) => {
   res.status(404).json({
     success: false,
+    code: 'NOT_FOUND',
     message: `Route not found: ${req.method} ${req.originalUrl}`,
   });
 });
 
-// Centralized error handler
-app.use((err, req, res, _next) => {
-  const statusCode = err.statusCode || 500;
-  res.status(statusCode).json({
-    success: false,
-    message: err.message || 'Internal server error',
-  });
-});
+app.use(errorHandler);
 
 module.exports = app;
