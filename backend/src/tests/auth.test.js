@@ -171,6 +171,23 @@ describe('Auth API (/api/v1/auth)', () => {
         .send({ fullName: 'Aarav Updated' });
 
       expect(allowedRes.status).toBe(200);
+
+      // Mobile Bearer request with stale cookies -> 200 OK without X-CSRF-Token
+      const mobileBearerRes = await request(app)
+        .put('/api/v1/auth/profile')
+        .set('Cookie', cookies)
+        .set('Authorization', `Bearer ${loginRes.body.data.accessToken}`)
+        .send({ fullName: 'Aarav Mobile' });
+
+      expect(mobileBearerRes.status).toBe(200);
+
+      // Login with stale cookies -> 200 OK without X-CSRF-Token
+      const reloginRes = await request(app)
+        .post('/api/v1/auth/login')
+        .set('Cookie', cookies)
+        .send({ email: 'aarav@example.com', password: 'StrongPassword123!' });
+
+      expect(reloginRes.status).toBe(200);
     });
   });
 

@@ -1,6 +1,13 @@
 const AppError = require('../utils/AppError');
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const CSRF_EXEMPT_PATHS = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/verify-email',
+]);
 
 /**
  * Double-Submit Cookie CSRF Protection Middleware.
@@ -11,15 +18,25 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * - On login/register/refresh, the backend sets a readable `munsi_csrf_token`
  *   cookie. The Web client must echo that value in the `X-CSRF-Token` header
  *   for all state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
- * - Mobile clients using `Authorization: Bearer ...` are NOT vulnerable to
- *   cookie-based CSRF and bypass this check when no auth cookie is used.
+ * - Mobile clients (Android/iOS) use `Authorization: Bearer ...` tokens, though
+ *   their native HTTP stacks may still attach previously received cookies.
+ *   Requests carrying a Bearer token or targeting public login/register routes
+ *   bypass cookie CSRF checks.
  */
 function verifyCsrf(req, res, next) {
   if (SAFE_METHODS.has(req.method)) {
     return next();
   }
 
-  // Mobile or API clients using Bearer headers without auth cookies are not subject to cookie CSRF
+  if (CSRF_EXEMPT_PATHS.has(req.path)) {
+    return next();
+  }
+
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return next();
+  }
+
   const usesAuthCookie = Boolean(
     req.cookies && (req.cookies.munsi_access_token || req.cookies.munsi_refresh_token)
   );
