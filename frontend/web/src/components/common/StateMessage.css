@@ -1,0 +1,34 @@
+.state-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.state-message__icon {
+  color: var(--text-muted);
+}
+
+.state-message__spin {
+  animation: spin 1s linear infinite;
+}
+
+.state-message__title {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.state-message__text {
+  font-size: 0.875rem;
+  max-width: 360px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

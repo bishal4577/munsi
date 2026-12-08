@@ -1,9 +1,30 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 import App from './App';
+import { authApi } from './services/api/authApi';
 
-describe('App', () => {
-  it('renders the Munsi application title', () => {
+vi.mock('./services/api/authApi', () => ({
+  authApi: {
+    me: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+  },
+}));
+
+describe('Munsi Web App', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('redirects unauthenticated users to the Sign In screen', async () => {
+    authApi.me.mockRejectedValue(new Error('Unauthorized'));
     render(<App />);
-    expect(screen.getByRole('heading', { name: /munsi/i })).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+    });
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
   });
 });

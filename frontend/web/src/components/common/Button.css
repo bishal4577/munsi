@@ -1,0 +1,68 @@
+.munsi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.munsi-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.munsi-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.munsi-btn--sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.munsi-btn--md {
+  padding: 0.575rem 1rem;
+  font-size: 0.875rem;
+}
+
+.munsi-btn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.munsi-btn--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.munsi-btn--secondary {
+  background-color: var(--bg-surface-muted);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.munsi-btn--secondary:hover:not(:disabled) {
+  background-color: var(--border-color);
+}
+
+.munsi-btn--danger {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.munsi-btn--ghost {
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
+.munsi-btn--ghost:hover:not(:disabled) {
+  background-color: var(--bg-surface-muted);
+  color: var(--text-primary);
+}

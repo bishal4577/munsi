@@ -1,0 +1,35 @@
+.munsi-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.munsi-badge--neutral {
+  background: var(--bg-surface-muted);
+  color: var(--text-secondary);
+}
+
+.munsi-badge--primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.munsi-badge--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.munsi-badge--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.munsi-badge--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}

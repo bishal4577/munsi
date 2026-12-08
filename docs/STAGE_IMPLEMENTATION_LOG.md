@@ -65,3 +65,19 @@ This document records what was built, architectural decisions, and key verificat
 - **Dashboard & Reports (`routes/dashboard.routes.js`, `routes/report.routes.js`)**:
   - `dashboard/summary` and `dashboard/analytics` (monthly Income vs Expenses, category breakdown, spending summaries, pending/overdue/upcoming repayments).
   - `reports/expenses`, `reports/income`, and `reports/financial-summary` with JSON, CSV, and `pdfkit` PDF exports.
+
+---
+
+## Stage 4 — Web Frontend
+
+### What Was Implemented
+
+- **HTTP & Auth Infrastructure (`frontend/web/src/services/api/`, `src/context/`)**:
+  - `httpClient.js`: Axios client with `withCredentials: true`, automatic `X-CSRF-Token` header attachment from `munsi_csrf_token` cookie, and 401 refresh-token retry interceptor.
+  - `ThemeContext.jsx`, `AuthContext.jsx`, `ToastContext.jsx`: Light/Dark/System theme synchronization (`color-scheme: light dark` + `light-dark()`), session hydration, and toast feedback.
+- **Design System & Layout (`src/styles/`, `src/components/common/`, `src/layouts/`)**:
+  - Reusable `Button`, `Card`, `Modal` (native `<dialog>` + `showModal()`), `ConfirmDialog`, `Badge`, `StateMessage`, `Pagination`, and responsive `AppLayout` with collapsible sidebar and mobile drawer.
+- **Views (`src/views/`, `src/features/`)**:
+  - Auth views (`LoginView`, `RegisterView`, `ForgotPasswordView`, `ResetPasswordView`).
+  - `DashboardView` with 6 financial position KPIs, 4 spending summary pills, Recharts Income vs Expenses bar chart & Category-wise pie chart, date presets + custom range, recent transactions, and repayment reminders.
+  - `ExpensesView`, `IncomeView`, `LendingView`, `BorrowingView` (via shared `DebtLedgerView`), `TransactionsView`, `ReportsView` (with CSV & PDF download), and `SettingsView` (Preferences, Categories, Profile & Security, Notifications).
