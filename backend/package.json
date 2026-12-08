@@ -10,6 +10,7 @@
     "migrate": "node src/database/migrate.js",
     "seed:dev": "node src/database/seeds/dev_seed.js",
     "test": "jest --runInBand --forceExit",
+    "load-test": "node src/tests/loadTest.js",
     "lint": "eslint src"
   },
   "dependencies": {
