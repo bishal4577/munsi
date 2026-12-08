@@ -115,3 +115,13 @@ This document records what was built, architectural decisions, and key verificat
 - **Web UI Component Tests (`frontend/web/src/tests/`)**: Added React Testing Library + Vitest tests for `DashboardView` and `ExpensesView`.
 - **Concurrent Load Test (`backend/src/tests/loadTest.js`)**: Added a 30-concurrent-user load test script (`npm --prefix backend run load-test`) measuring average and p95 latency.
 - **Bundle Optimization (`frontend/web/vite.config.js`)**: Added Rollup `manualChunks` splitting (`react-vendor`, `charts`) to keep production JS chunks modular and fast to cache.
+
+---
+
+## Stage 8 — Production Preparation
+
+### What Was Implemented
+
+- **Documentation Suite (`docs/`)**: Completed `DEVELOPMENT_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `USER_GUIDE.md`, and updated `README.md`.
+- **Production Container & Backups**: Added `backend/Dockerfile` (with `/api/v1/health` `HEALTHCHECK`) and `backend/scripts/backup_db.sh` for automated compressed `pg_dump` backups with retention pruning.
+- **Final Verification**: Verified formatting, ESLint across backend/web/mobile, Jest + Supertest suite, Vitest + RTL suite, Vite production build, and CI pipeline configuration.

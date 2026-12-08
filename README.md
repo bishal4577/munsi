@@ -1,29 +1,29 @@
 # Munsi — Personal Finance Management System
 
-Munsi is a cross-platform personal finance management system enabling users to track income, expenses, lending, borrowing, repayments, and their overall financial position across **Web**, **Android**, and **iOS** backed by a centralized **Node.js / Express / PostgreSQL** API.
+Munsi is a production-ready, cross-platform personal finance management system for **Web**, **Android**, and **iOS** backed by a centralized **Node.js / Express / PostgreSQL** REST API.
 
-## Project Structure
+## Architecture & Tech Stack
 
-- `backend/` — Modular monolithic REST API (Node.js, Express, PostgreSQL, Zod, Jest/Supertest)
-- `frontend/web/` — Web application (React, Vite, React Router, Axios, Recharts, Lucide React)
-- `frontend/mobile/` — Native mobile application for Android & iOS (React Native, Expo, React Navigation, React Native Paper)
-- `docs/` — Architecture, Database Schema, API, Development, Deployment, and User documentation
-- `.github/workflows/` — CI/CD workflows
+- **Web (`frontend/web`)**: React 19, Vite, React Router, Axios (`HttpOnly` cookies + CSRF), Recharts, Lucide React, `decimal.js`, Vitest + React Testing Library.
+- **Mobile (`frontend/mobile`)**: React Native, Expo SDK 52, React Navigation, React Native Paper, Axios (Bearer JWT + `expo-secure-store`), `decimal.js`.
+- **Backend (`backend`)**: Node.js, Express, PostgreSQL (`pg` pool), `bcryptjs`, `jsonwebtoken`, `zod`, `decimal.js`, Jest + Supertest.
 
-## Quick Start (Stage 1 Foundation)
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [REST API Documentation](docs/API_DOCUMENTATION.md)
+- [Development Guide](docs/DEVELOPMENT_GUIDE.md)
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
+- [User Guide](docs/USER_GUIDE.md)
+- [Stage Implementation Log](docs/STAGE_IMPLEMENTATION_LOG.md)
+
+## Quick Commands
 
 ```bash
-# Install root dev tools (Prettier)
-npm install
-
-# Install workspace packages
-npm --prefix backend install
-npm --prefix frontend/web install
-npm --prefix frontend/mobile install
-
-# Run checks
+npm run test:backend
+npm run test:web
+npm run build:web
 npm run lint
 npm run format:check
 ```
-
-See [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) for detailed setup instructions (added in upcoming stages).
