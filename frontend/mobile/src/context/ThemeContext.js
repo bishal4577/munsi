@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { darkTheme, lightTheme } from '../theme/theme';
 import { secureStorage } from '../services/secureStorage';
@@ -13,10 +13,10 @@ export function ThemeProvider({ children }) {
     secureStorage.getTheme().then(setThemePref);
   }, []);
 
-  const setTheme = async (next) => {
+  const setTheme = useCallback(async (next) => {
     setThemePref(next);
     await secureStorage.saveTheme(next);
-  };
+  }, []);
 
   const isDark = themePref === 'dark' || (themePref === 'system' && systemScheme === 'dark');
   const paperTheme = isDark ? darkTheme : lightTheme;

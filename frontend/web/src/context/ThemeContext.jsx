@@ -1,10 +1,10 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'light';
+const STORAGE_KEY = 'munsi_theme';
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [theme, setThemeState] = useState(() => localStorage.getItem(STORAGE_KEY) || 'system');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -30,9 +30,9 @@ export function ThemeProvider({ children }) {
     return () => media.removeEventListener('change', handleChange);
   }, [theme]);
 
-  const setTheme = (nextTheme) => {
+  const setTheme = useCallback((nextTheme) => {
     setThemeState(nextTheme);
-  };
+  }, []);
 
   return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
 }
