@@ -6,6 +6,7 @@ import { LoginView } from '../views/auth/LoginView';
 import { RegisterView } from '../views/auth/RegisterView';
 import { ForgotPasswordView } from '../views/auth/ForgotPasswordView';
 import { ResetPasswordView } from '../views/auth/ResetPasswordView';
+import { VerifyEmailView } from '../views/auth/VerifyEmailView';
 import { DashboardView } from '../views/dashboard/DashboardView';
 import { ExpensesView } from '../views/expenses/ExpensesView';
 import { IncomeView } from '../views/income/IncomeView';
@@ -53,6 +54,7 @@ export function AppRoutes() {
         />
         <Route path="/forgot-password" element={<ForgotPasswordView />} />
         <Route path="/reset-password" element={<ResetPasswordView />} />
+        <Route path="/verify-email" element={<VerifyEmailView />} />
 
         <Route
           element={
