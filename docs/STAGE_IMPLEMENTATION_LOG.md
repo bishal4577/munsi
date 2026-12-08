@@ -81,3 +81,17 @@ This document records what was built, architectural decisions, and key verificat
   - Auth views (`LoginView`, `RegisterView`, `ForgotPasswordView`, `ResetPasswordView`).
   - `DashboardView` with 6 financial position KPIs, 4 spending summary pills, Recharts Income vs Expenses bar chart & Category-wise pie chart, date presets + custom range, recent transactions, and repayment reminders.
   - `ExpensesView`, `IncomeView`, `LendingView`, `BorrowingView` (via shared `DebtLedgerView`), `TransactionsView`, `ReportsView` (with CSV & PDF download), and `SettingsView` (Preferences, Categories, Profile & Security, Notifications).
+
+---
+
+## Stage 5 — Mobile Frontend
+
+### What Was Implemented
+
+- **Secure Auth & API Infrastructure (`frontend/mobile/src/services/`, `src/context/`)**:
+  - `secureStorage.js`: `expo-secure-store` wrapper for `accessToken`, `refreshToken`, and theme preference.
+  - `apiClient.js`: Axios client attaching `Authorization: Bearer <token>` and rotating refresh tokens on 401.
+  - `ThemeContext.js` & `AuthContext.js`: Light/Dark/System theme switching via React Native Paper MD3 themes.
+- **Native Screens & Navigation (`src/screens/`, `src/navigation/`, `src/components/`)**:
+  - Auth stack (`LoginScreen`, `RegisterScreen`) with `KeyboardAvoidingView`.
+  - Bottom tab navigation (`DashboardScreen`, `LedgerScreen` for Spend/Earn/Lent/Borrowed + repayments, `TransactionsScreen`, `ReportsScreen`, `SettingsScreen`) plus floating `QuickAddFab`.
