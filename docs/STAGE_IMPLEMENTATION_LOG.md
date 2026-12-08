@@ -42,3 +42,26 @@ This document records what was built, architectural decisions, and key verificat
   - Endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/refresh`, `GET /api/v1/auth/me`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password`, `PUT /api/v1/auth/change-password`.
   - Automatically provisions default `user_settings`, a default primary `account` (`Opening Balance = 0.00`), and default income/expense `categories` inside a single PostgreSQL transaction upon user registration.
   - Email delivery abstracted in `services/email.service.js` (uses SMTP via Nodemailer when configured, or logs a clear warning in development).
+
+---
+
+## Stage 3 — Financial Backend Modules
+
+### What Was Implemented
+
+- **Decimal-Safe Financial Engine (`backend/src/utils/money.js`)**:
+  - Uses `decimal.js` for all arithmetic and authoritative `computeFinancialPosition()` calculations (`Available Balance`, `Outstanding Money Lent`, `Outstanding Money Borrowed`, `Net Financial Position`).
+- **Expenses & Income (`routes/expense.routes.js`, `routes/income.routes.js`)**:
+  - Full CRUD with search, filtering (category, date range, amount range, payment method, source), sorting, pagination, and category type verification (`expense` vs `income`).
+- **Lending, Borrowing & Repayments (`routes/lending.routes.js`, `routes/borrowing.routes.js`)**:
+  - Atomic PostgreSQL transactions (`SELECT ... FOR UPDATE` row locking) for recording lending/borrowing and partial/full repayments.
+  - Prevents over-repayments (`OVERPAYMENT_NOT_ALLOWED`), invalid due dates, and duplicate submissions via `idempotency_key` (`DUPLICATE_REPAYMENT`).
+  - Records corresponding entries in `transactions` (`lending`, `borrowing`, `lending_repayment`, `borrowing_repayment`) so repayments are never miscounted as income or expenses.
+- **Unified Transactions, Categories, Settings & Notifications**:
+  - `transactions.routes.js`: Unified paginated/searchable ledger across all 6 transaction types.
+  - `category.routes.js`: Custom categories with safe deletion (soft-archives when referenced by transactions).
+  - `settings.routes.js`: Theme, currency, date format, notification flags, and primary account `openingBalance`.
+  - `notification.routes.js`: List, filter unread, mark single/all as read.
+- **Dashboard & Reports (`routes/dashboard.routes.js`, `routes/report.routes.js`)**:
+  - `dashboard/summary` and `dashboard/analytics` (monthly Income vs Expenses, category breakdown, spending summaries, pending/overdue/upcoming repayments).
+  - `reports/expenses`, `reports/income`, and `reports/financial-summary` with JSON, CSV, and `pdfkit` PDF exports.

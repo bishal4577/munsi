@@ -9,6 +9,16 @@ const { query } = require('./config/db');
 const verifyCsrf = require('./middlewares/csrf');
 const errorHandler = require('./middlewares/errorHandler');
 const authRoutes = require('./routes/auth.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
+const expenseRoutes = require('./routes/expense.routes');
+const incomeRoutes = require('./routes/income.routes');
+const lendingRoutes = require('./routes/lending.routes');
+const borrowingRoutes = require('./routes/borrowing.routes');
+const transactionRoutes = require('./routes/transaction.routes');
+const categoryRoutes = require('./routes/category.routes');
+const reportRoutes = require('./routes/report.routes');
+const settingsRoutes = require('./routes/settings.routes');
+const notificationRoutes = require('./routes/notification.routes');
 
 const app = express();
 
@@ -72,8 +82,20 @@ app.use('/api/v1', verifyCsrf);
 /* ============================================================================
  * 4. API v1 ROUTING
  *    Mount modular feature routers under /api/v1/<resource>.
+ *    Each feature router applies `authenticate` and `validate(...)` before
+ *    invoking its controller, keeping auth & validation consistent.
  * ========================================================================== */
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/expenses', expenseRoutes);
+app.use('/api/v1/income', incomeRoutes);
+app.use('/api/v1/lending', lendingRoutes);
+app.use('/api/v1/borrowing', borrowingRoutes);
+app.use('/api/v1/transactions', transactionRoutes);
+app.use('/api/v1/categories', categoryRoutes);
+app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/settings', settingsRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 /* ============================================================================
  * 5. 404 FALLBACK & CENTRALIZED ERROR HANDLER
