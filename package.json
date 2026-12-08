@@ -1,0 +1,20 @@
+{
+  "name": "munsi-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Munsi — Cross-platform Personal Finance Management System (Web, Android, iOS, Node.js/PostgreSQL)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend/web run dev",
+    "dev:mobile": "npm --prefix frontend/mobile start",
+    "build:web": "npm --prefix frontend/web run build",
+    "test:backend": "npm --prefix backend test",
+    "test:web": "npm --prefix frontend/web test",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend/web run lint && npm --prefix frontend/mobile run lint",
+    "format": "prettier --write \"**/*.{js,jsx,json,css,md}\" --ignore-path .prettierignore",
+    "format:check": "prettier --check \"**/*.{js,jsx,json,css,md}\" --ignore-path .prettierignore"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  }
+}
