@@ -3,11 +3,11 @@ import { Plus, History, CheckSquare } from 'lucide-react';
 import { getErrorMessage } from '../../services/api/httpClient';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { formatDate, formatMoney, todayIso } from '../../utils/formatters';
+import { formatDate, formatMoney, statusTone, todayIso } from '../../utils/formatters';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { Modal } from '../../components/common/Modal';
-import { Badge, statusTone } from '../../components/common/Badge';
+import { Badge } from '../../components/common/Badge';
 import { Pagination } from '../../components/common/Pagination';
 import { StateMessage } from '../../components/common/StateMessage';
 

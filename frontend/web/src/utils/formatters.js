@@ -27,3 +27,10 @@ export function formatDate(value, format = 'YYYY-MM-DD') {
 export function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
+
+export function statusTone(status) {
+  if (status === 'paid') return 'success';
+  if (status === 'overdue') return 'danger';
+  if (status === 'partially_paid') return 'warning';
+  return 'neutral';
+}

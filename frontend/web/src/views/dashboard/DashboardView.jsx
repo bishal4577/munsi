@@ -15,9 +15,9 @@ import {
 import { financeApi } from '../../services/api/financeApi';
 import { getErrorMessage } from '../../services/api/httpClient';
 import { useAuth } from '../../context/AuthContext';
-import { formatDate, formatMoney, todayIso } from '../../utils/formatters';
+import { formatDate, formatMoney, statusTone, todayIso } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
-import { Badge, statusTone } from '../../components/common/Badge';
+import { Badge } from '../../components/common/Badge';
 import { StateMessage } from '../../components/common/StateMessage';
 import './DashboardView.css';
 
