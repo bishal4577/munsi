@@ -1,23 +1,61 @@
 :root {
   color-scheme: light dark;
-  --bg-app: light-dark(#f8fafc, #0b1120);
-  --bg-surface: light-dark(#ffffff, #111827);
-  --bg-surface-muted: light-dark(#f1f5f9, #1e293b);
-  --text-primary: light-dark(#0f172a, #f8fafc);
-  --text-secondary: light-dark(#475569, #cbd5e1);
-  --text-muted: light-dark(#64748b, #94a3b8);
-  --border-color: light-dark(#e2e8f0, #1e293b);
-  --color-primary-soft: light-dark(rgba(67, 56, 202, 0.1), rgba(99, 102, 241, 0.18));
-  --color-success-soft: light-dark(rgba(22, 163, 74, 0.1), rgba(34, 197, 94, 0.18));
-  --color-danger-soft: light-dark(rgba(220, 38, 38, 0.1), rgba(239, 68, 68, 0.18));
-  --color-warning-soft: light-dark(rgba(217, 119, 6, 0.1), rgba(245, 158, 11, 0.18));
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --color-primary-soft: rgba(67, 56, 202, 0.1);
+  --color-success-soft: rgba(22, 163, 74, 0.1);
+  --color-danger-soft: rgba(220, 38, 38, 0.1);
+  --color-warning-soft: rgba(217, 119, 6, 0.1);
   accent-color: var(--color-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-surface-muted: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #1e293b;
+    --color-primary-soft: rgba(99, 102, 241, 0.18);
+    --color-success-soft: rgba(34, 197, 94, 0.18);
+    --color-danger-soft: rgba(239, 68, 68, 0.18);
+    --color-warning-soft: rgba(245, 158, 11, 0.18);
+  }
 }
 
 [data-theme='light'] {
   color-scheme: light;
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --color-primary-soft: rgba(67, 56, 202, 0.1);
+  --color-success-soft: rgba(22, 163, 74, 0.1);
+  --color-danger-soft: rgba(220, 38, 38, 0.1);
+  --color-warning-soft: rgba(217, 119, 6, 0.1);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
+  --bg-app: #0b1120;
+  --bg-surface: #111827;
+  --bg-surface-muted: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #1e293b;
+  --color-primary-soft: rgba(99, 102, 241, 0.18);
+  --color-success-soft: rgba(34, 197, 94, 0.18);
+  --color-danger-soft: rgba(239, 68, 68, 0.18);
+  --color-warning-soft: rgba(245, 158, 11, 0.18);
 }

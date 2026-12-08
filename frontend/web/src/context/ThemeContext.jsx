@@ -13,8 +13,10 @@ export function ThemeProvider({ children }) {
     const applyTheme = () => {
       if (theme === 'light' || theme === 'dark') {
         root.setAttribute('data-theme', theme);
+        root.style.colorScheme = theme;
       } else {
         root.removeAttribute('data-theme');
+        root.style.colorScheme = 'light dark';
       }
     };
 
