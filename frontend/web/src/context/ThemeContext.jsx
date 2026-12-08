@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'munsi_theme';
+const STORAGE_KEY = 'light';
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => localStorage.getItem(STORAGE_KEY) || 'system');
+  const [theme, setThemeState] = useState(() => localStorage.getItem(STORAGE_KEY));
 
   useEffect(() => {
     const root = document.documentElement;

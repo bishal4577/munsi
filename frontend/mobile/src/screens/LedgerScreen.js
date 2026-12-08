@@ -10,6 +10,7 @@ import {
   SegmentedButtons,
   Text,
   TextInput,
+  useTheme,
 } from 'react-native-paper';
 import { mobileApi } from '../services/financeApi';
 import { getErrorMessage } from '../services/apiClient';
@@ -19,6 +20,7 @@ import { ScreenState } from '../components/ScreenState';
 
 export function LedgerScreen({ route }) {
   const { user } = useAuth();
+  const theme = useTheme();
   const currency = user?.currency || 'USD';
   const dateFormat = user?.date_format || 'YYYY-MM-DD';
 
@@ -240,7 +242,7 @@ export function LedgerScreen({ route }) {
         <Modal
           visible={modalOpen}
           onDismiss={() => setModalOpen(false)}
-          contentContainerStyle={styles.modalCard}
+          contentContainerStyle={[styles.modalCard, { backgroundColor: theme.colors.surface }]}
         >
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <Text variant="titleMedium" style={styles.modalTitle}>

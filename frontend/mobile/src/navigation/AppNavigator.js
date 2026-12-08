@@ -1,8 +1,9 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { useAppTheme } from '../context/ThemeContext';
 import { ScreenState } from '../components/ScreenState';
 import { QuickAddFab } from '../components/QuickAddFab';
 import { LoginScreen } from '../screens/LoginScreen';
@@ -45,13 +46,27 @@ function MainTabs({ navigation }) {
 
 export function AppNavigator() {
   const { isAuthenticated, loading } = useAuth();
+  const { isDark, paperTheme } = useAppTheme();
+
+  const baseNavTheme = isDark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseNavTheme,
+    colors: {
+      ...baseNavTheme.colors,
+      primary: paperTheme.colors.primary,
+      background: paperTheme.colors.background,
+      card: paperTheme.colors.surface,
+      text: paperTheme.colors.onSurface,
+      border: paperTheme.colors.outlineVariant,
+    },
+  };
 
   if (loading) {
     return <ScreenState type="loading" title="Restoring your Munsi session..." />;
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={MainTabs} />

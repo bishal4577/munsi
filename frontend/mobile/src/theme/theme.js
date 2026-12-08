@@ -8,6 +8,11 @@ export const lightTheme = {
     secondary: '#7c3aed',
     background: '#f8fafc',
     surface: '#ffffff',
+    surfaceVariant: '#f1f5f9',
+    onBackground: '#0f172a',
+    onSurface: '#0f172a',
+    outline: '#cbd5e1',
+    outlineVariant: '#e2e8f0',
     error: '#dc2626',
   },
 };
@@ -20,6 +25,11 @@ export const darkTheme = {
     secondary: '#8b5cf6',
     background: '#0b1120',
     surface: '#111827',
+    surfaceVariant: '#1e293b',
+    onBackground: '#f8fafc',
+    onSurface: '#f8fafc',
+    outline: '#334155',
+    outlineVariant: '#1e293b',
     error: '#ef4444',
   },
 };
