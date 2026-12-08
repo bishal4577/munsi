@@ -33,6 +33,7 @@ export function QuickAddFab({ onSelectAction }) {
           },
         ]}
         onStateChange={({ open: nextOpen }) => setOpen(nextOpen)}
+        style={{ paddingBottom: 72 }}
       />
     </Portal>
   );
