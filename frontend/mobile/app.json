@@ -16,6 +16,9 @@
         "backgroundColor": "#4338ca"
       }
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": [
+      "expo-secure-store",
+      "expo-asset"
+    ]
   }
 }
