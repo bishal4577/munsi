@@ -1,4 +1,11 @@
 const request = require('supertest');
+
+jest.mock('../config/db', () => ({
+  pool: { connect: jest.fn(), query: jest.fn(), end: jest.fn(), on: jest.fn() },
+  query: jest.fn().mockResolvedValue({ rows: [{ '?column?': 1 }] }),
+  withTransaction: jest.fn(),
+}));
+
 const app = require('../app');
 
 describe('GET /api/v1/health', () => {
