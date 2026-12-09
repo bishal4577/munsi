@@ -47,7 +47,7 @@ function MainTabs({ navigation }) {
         })}
       >
         <Tab.Screen name="Dashboard" component={DashboardScreen} />
-        <Tab.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Accounts' }} />
+        <Tab.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Wallet' }} />
         <Tab.Screen name="Transactions" component={TransactionsScreen} />
         <Tab.Screen name="Reports" component={ReportsScreen} />
         <Tab.Screen name="Settings" component={SettingsScreen} />

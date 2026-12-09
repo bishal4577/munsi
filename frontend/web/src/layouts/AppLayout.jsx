@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { financeApi } from '../services/api/financeApi';
 import './AppLayout.css';
 
 const NAV_ITEMS = [
@@ -45,6 +46,7 @@ export function AppLayout() {
     const order = ['system', 'light', 'dark'];
     const next = order[(order.indexOf(theme) + 1) % order.length];
     setTheme(next);
+    financeApi.updateSettings({ theme: next }).catch(() => {});
   };
 
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
