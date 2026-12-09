@@ -7,6 +7,7 @@ const morgan = require('morgan');
 const env = require('./config/env');
 const { query } = require('./config/db');
 const verifyCsrf = require('./middlewares/csrf');
+const { createRateLimiter } = require('./middlewares/rateLimit');
 const errorHandler = require('./middlewares/errorHandler');
 const authRoutes = require('./routes/auth.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
@@ -21,6 +22,9 @@ const settingsRoutes = require('./routes/settings.routes');
 const notificationRoutes = require('./routes/notification.routes');
 
 const app = express();
+
+// Trust first reverse-proxy hop (Render / Vercel) for accurate req.ip and HTTPS detection
+app.set('trust proxy', 1);
 
 /* ============================================================================
  * 1. GLOBAL SECURITY & PARSING MIDDLEWARES
@@ -47,14 +51,14 @@ app.use(express.urlencoded({ extended: true }));
 // Parses Cookie headers into `req.cookies` BEFORE CSRF and auth middlewares run
 app.use(cookieParser());
 
-// Logs HTTP requests in development/production; silenced during automated tests
+// Logs HTTP requests in development/staging/production; silenced during automated tests
 if (!env.isTest) {
-  app.use(morgan(env.isProduction ? 'combined' : 'dev'));
+  app.use(morgan(env.isDeployed ? 'combined' : 'dev'));
 }
 
 /* ============================================================================
  * 2. PUBLIC HEALTH-CHECK ROUTE
- *    Registered before CSRF so load balancers / uptime monitors can probe freely.
+ *    Registered before rate limiting & CSRF so load balancers can probe freely.
  * ========================================================================== */
 app.get('/api/v1/health', async (req, res) => {
   let dbStatus = 'ok';
@@ -64,19 +68,21 @@ app.get('/api/v1/health', async (req, res) => {
     dbStatus = 'unavailable';
   }
 
-  res.status(200).json({
-    status: 'ok',
+  const statusCode = dbStatus === 'ok' ? 200 : 503;
+  res.status(statusCode).json({
+    status: dbStatus === 'ok' ? 'ok' : 'degraded',
     service: 'munsi-backend',
+    environment: env.nodeEnv,
     database: dbStatus,
     timestamp: new Date().toISOString(),
   });
 });
 
 /* ============================================================================
- * 3. CSRF PROTECTION FOR COOKIE-AUTHENTICATED WEB REQUESTS
- *    Runs after health check and cookieParser, and BEFORE all API v1 routes.
- *    Mobile clients using Authorization: Bearer tokens bypass cookie CSRF checks.
+ * 3. RATE LIMITING & CSRF PROTECTION
  * ========================================================================== */
+app.use('/api/v1/auth', createRateLimiter({ windowMs: 15 * 60 * 1000, max: 60 }));
+app.use('/api/v1', createRateLimiter({ windowMs: 15 * 60 * 1000, max: 300 }));
 app.use('/api/v1', verifyCsrf);
 
 /* ============================================================================

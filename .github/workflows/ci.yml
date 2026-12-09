@@ -1,14 +1,14 @@
-name: Munsi CI
+name: Munsi CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging, 'feature/**']
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 
 jobs:
   backend:
-    name: Backend Lint & Test
+    name: Backend Lint, Test & Load Smoke
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: npm run load-test
 
   web:
     name: Web Lint, Test & Build
@@ -43,7 +44,7 @@ jobs:
       - run: npm run build
 
   mobile:
-    name: Mobile Lint
+    name: Mobile Lint, Config & Android Bundle
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,3 +58,14 @@ jobs:
           cache-dependency-path: frontend/mobile/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npx expo config --type public > /dev/null
+      - run: npx expo export --platform android --output-dir .expo-ci-verify && rm -rf .expo-ci-verify
+
+  trigger-render-staging:
+    name: Trigger Render Staging Deploy
+    needs: [backend, web, mobile]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && secrets.RENDER_STAGING_DEPLOY_HOOK != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Staging Deploy Hook
+        run: curl -fsSL -X POST "${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}"

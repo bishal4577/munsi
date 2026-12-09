@@ -12,12 +12,14 @@ const env = require('./env');
  *   (e.g., user registration creating settings + account + categories, or
  *   repayment + balance update) so partial writes are rolled back on error.
  */
+const sslConfig = env.db.ssl ? { rejectUnauthorized: env.db.sslRejectUnauthorized } : false;
+
 const poolConfig = env.db.connectionString
   ? {
       connectionString: env.db.connectionString,
       min: env.db.poolMin,
       max: env.db.poolMax,
-      ssl: env.db.ssl ? { rejectUnauthorized: false } : false,
+      ssl: sslConfig,
     }
   : {
       host: env.db.host,
@@ -27,7 +29,7 @@ const poolConfig = env.db.connectionString
       password: env.db.password,
       min: env.db.poolMin,
       max: env.db.poolMax,
-      ssl: env.db.ssl ? { rejectUnauthorized: false } : false,
+      ssl: sslConfig,
     };
 
 const pool = new Pool(poolConfig);

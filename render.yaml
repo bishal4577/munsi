@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: munsi-staging-api
+    runtime: node
+    branch: staging
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      - key: DB_SSL
+        value: 'true'
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: 'false'
+      - key: DB_POOL_MIN
+        value: '2'
+      - key: DB_POOL_MAX
+        value: '10'
+      - key: ENABLE_REMINDER_JOB
+        value: 'false'
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: COOKIE_SECRET
+        sync: false
+      - key: CSRF_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: '587'
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        value: staging-noreply@munsi.example

@@ -9,8 +9,8 @@ const authService = require('../services/auth.service');
 function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
   const baseCookieOptions = {
     httpOnly: true,
-    secure: env.isProduction,
-    sameSite: env.isProduction ? 'none' : 'lax',
+    secure: env.isDeployed,
+    sameSite: env.isDeployed ? 'none' : 'lax',
     path: '/',
   };
 
@@ -27,8 +27,8 @@ function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
   // Readable by Web JS so Axios can echo it in the X-CSRF-Token header
   res.cookie('munsi_csrf_token', csrfToken, {
     httpOnly: false,
-    secure: env.isProduction,
-    sameSite: env.isProduction ? 'none' : 'lax',
+    secure: env.isDeployed,
+    sameSite: env.isDeployed ? 'none' : 'lax',
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
@@ -36,8 +36,8 @@ function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
 
 function clearAuthCookies(res) {
   const options = {
-    secure: env.isProduction,
-    sameSite: env.isProduction ? 'none' : 'lax',
+    secure: env.isDeployed,
+    sameSite: env.isDeployed ? 'none' : 'lax',
     path: '/',
   };
   res.clearCookie('munsi_access_token', options);
