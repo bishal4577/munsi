@@ -34,6 +34,10 @@ function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
+
+  // Expose token via header as well so cross-origin SPAs (Vercel -> Render)
+  // can read it into memory when document.cookie cannot read third-party cookies.
+  res.setHeader('X-CSRF-Token', csrfToken);
 }
 
 function clearAuthCookies(res) {
@@ -120,6 +124,9 @@ async function logout(req, res, next) {
 async function me(req, res, next) {
   try {
     const user = await authService.getCurrentUser(req.user.id);
+    if (req.cookies && req.cookies.munsi_csrf_token) {
+      res.setHeader('X-CSRF-Token', req.cookies.munsi_csrf_token);
+    }
     res.status(200).json({ success: true, data: { user } });
   } catch (error) {
     next(error);
