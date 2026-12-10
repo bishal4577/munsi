@@ -3,8 +3,18 @@ import { secureStorage } from './secureStorage';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
+// Enforce HTTPS in non-development (preview/production) mobile builds
+if (
+  typeof globalThis.__DEV__ !== 'undefined' &&
+  !globalThis.__DEV__ &&
+  !API_BASE_URL.startsWith('https://')
+) {
+  throw new Error('EXPO_PUBLIC_API_BASE_URL must use HTTPS in non-development builds');
+}
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },

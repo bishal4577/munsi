@@ -15,6 +15,7 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().trim().email('Valid email is required').toLowerCase(),
   password: z.string().min(1, 'Password is required'),
+  mfaCode: z.string().trim().min(6).max(16).optional(),
 });
 
 const refreshSchema = z.object({
@@ -43,6 +44,15 @@ const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(120),
 });
 
+const mfaVerifySchema = z.object({
+  code: z.string().trim().min(6, 'MFA code is required').max(16),
+});
+
+const mfaDisableSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  code: z.string().trim().min(6, 'MFA or recovery code is required').max(16),
+});
+
 module.exports = {
   registerSchema,
   loginSchema,
@@ -52,4 +62,6 @@ module.exports = {
   resetPasswordSchema,
   changePasswordSchema,
   updateProfileSchema,
+  mfaVerifySchema,
+  mfaDisableSchema,
 };

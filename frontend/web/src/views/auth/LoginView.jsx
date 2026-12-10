@@ -10,6 +10,7 @@ import './AuthViews.css';
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
+  mfaCode: z.string().trim().optional(),
 });
 
 export function LoginView() {
@@ -17,7 +18,8 @@ export function LoginView() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: '', password: '', mfaCode: '' });
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,11 +34,21 @@ export function LoginView() {
 
     setSubmitting(true);
     try {
-      await login(parsed.data);
+      const payload = {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        ...(mfaRequired && parsed.data.mfaCode ? { mfaCode: parsed.data.mfaCode } : {}),
+      };
+      await login(payload);
       showToast('Signed in to Munsi');
       navigate('/dashboard');
     } catch (err) {
-      setError(getErrorMessage(err, 'Unable to sign in'));
+      if (err?.response?.data?.code === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+        setError('Enter your 6-digit authenticator code or recovery code');
+      } else {
+        setError(getErrorMessage(err, 'Unable to sign in'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -78,6 +90,22 @@ export function LoginView() {
               required
             />
           </div>
+
+          {mfaRequired && (
+            <div className="form-field">
+              <label htmlFor="login-mfa">Authenticator or Recovery Code</label>
+              <input
+                id="login-mfa"
+                type="text"
+                className="form-input"
+                autoComplete="one-time-code"
+                placeholder="123456 or XXXX-XXXX"
+                value={form.mfaCode}
+                onChange={(e) => setForm({ ...form, mfaCode: e.target.value })}
+                required
+              />
+            </div>
+          )}
 
           {error && <p className="form-error">{error}</p>}
 

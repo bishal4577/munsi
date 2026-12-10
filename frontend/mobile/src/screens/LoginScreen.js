@@ -9,6 +9,8 @@ export function LoginScreen({ navigation }) {
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,9 +22,18 @@ export function LoginScreen({ navigation }) {
     }
     setSubmitting(true);
     try {
-      await login({ email: email.trim(), password });
+      await login({
+        email: email.trim(),
+        password,
+        ...(mfaRequired && mfaCode.trim() ? { mfaCode: mfaCode.trim() } : {}),
+      });
     } catch (err) {
-      setError(getErrorMessage(err, 'Unable to sign in'));
+      if (err?.response?.data?.code === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+        setError('Enter your 6-digit authenticator code or recovery code');
+      } else {
+        setError(getErrorMessage(err, 'Unable to sign in'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -67,6 +78,16 @@ export function LoginScreen({ navigation }) {
               value={password}
               onChangeText={setPassword}
             />
+
+            {mfaRequired && (
+              <TextInput
+                label="Authenticator or Recovery Code"
+                mode="outlined"
+                autoCapitalize="characters"
+                value={mfaCode}
+                onChangeText={setMfaCode}
+              />
+            )}
 
             {Boolean(error) && <HelperText type="error">{error}</HelperText>}
 
