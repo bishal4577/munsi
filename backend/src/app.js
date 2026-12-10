@@ -36,10 +36,25 @@ app.set('trust proxy', 1);
 // Sets secure HTTP response headers (XSS, clickjacking, MIME-sniffing protection)
 app.use(helmet());
 
+function isOriginAllowed(origin, allowedList) {
+  if (!origin) return true;
+  return allowedList.some((pattern) => {
+    if (pattern === origin) return true;
+    if (!pattern.includes('*')) return false;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+');
+    return new RegExp(`^${escaped}$`, 'i').test(origin);
+  });
+}
+
 // Allows Web (Vite) and Mobile (Expo) origins with credentials (cookies) enabled
 app.use(
   cors({
-    origin: env.security.corsOrigins,
+    origin: (origin, callback) => {
+      if (isOriginAllowed(origin, env.security.corsOrigins)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   })
 );
