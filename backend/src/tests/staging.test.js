@@ -77,4 +77,37 @@ describe('Staging Environment & Cross-Origin Security', () => {
     expect(res.body.status).toBe('degraded');
     expect(res.body.database).toBe('unavailable');
   });
+
+  it('allows scoped Vercel preview wildcard origins and blocks untrusted origins', async () => {
+    jest.resetModules();
+    process.env.NODE_ENV = 'staging';
+    process.env.JWT_ACCESS_SECRET = 'staging_access_secret_value_1234567890';
+    process.env.JWT_REFRESH_SECRET = 'staging_refresh_secret_value_1234567890';
+    process.env.COOKIE_SECRET = 'staging_cookie_secret_value_1234567890';
+    process.env.CSRF_SECRET = 'staging_csrf_secret_value_1234567890';
+    process.env.CORS_ORIGINS =
+      'https://munsi-git-staging-munsi1.vercel.app,https://munsi-*-munsi1.vercel.app';
+
+    jest.doMock('../config/db', () => ({
+      pool: { connect: jest.fn(), query: jest.fn(), end: jest.fn(), on: jest.fn() },
+      query: jest.fn().mockResolvedValue({ rows: [{ '?column?': 1 }] }),
+      withTransaction: jest.fn(),
+    }));
+
+    const corsApp = require('../app');
+
+    const allowedPreview = await request(corsApp)
+      .options('/api/v1/auth/login')
+      .set('Origin', 'https://munsi-h9h7ycgla-munsi1.vercel.app')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(allowedPreview.headers['access-control-allow-origin']).toBe(
+      'https://munsi-h9h7ycgla-munsi1.vercel.app'
+    );
+
+    const blockedOrigin = await request(corsApp)
+      .options('/api/v1/auth/login')
+      .set('Origin', 'https://evil-site.vercel.app')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(blockedOrigin.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });

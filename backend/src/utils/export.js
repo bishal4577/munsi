@@ -1,5 +1,13 @@
+const FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/;
+
 function escapeCsvCell(value) {
-  const str = value === null || value === undefined ? '' : String(value);
+  let str = value === null || value === undefined ? '' : String(value);
+
+  // Neutralize CSV formula injection (Excel / Google Sheets DDE & formula execution)
+  if (FORMULA_PREFIX_REGEX.test(str)) {
+    str = `'${str}`;
+  }
+
   if (str.includes(',') || str.includes('"') || str.includes('\n')) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -73,6 +81,7 @@ async function buildPdfBuffer({ title, subtitle, summaryLines = [], rows = [], c
 }
 
 module.exports = {
+  escapeCsvCell,
   buildCsv,
   buildPdfBuffer,
 };

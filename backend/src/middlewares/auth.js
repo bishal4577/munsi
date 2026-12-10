@@ -2,15 +2,11 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /**
  * Authentication Middleware (Web Cookie + Mobile Bearer JWT).
- *
- * Developer Note (Intermediate):
- * - Web clients authenticate via an `HttpOnly` cookie (`munsi_access_token`)
- *   which JavaScript cannot read (protecting against XSS token theft).
- * - Mobile clients (React Native / Expo) authenticate via the standard
- *   `Authorization: Bearer <token>` header, stored in `expo-secure-store`.
- * - Attach this middleware to every protected route BEFORE the controller.
+ * Enforces explicit HS256 algorithm, issuer, audience, and UUID subject validation.
  */
 function authenticate(req, res, next) {
   let token = null;
@@ -30,10 +26,20 @@ function authenticate(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, env.jwt.accessSecret);
+    const payload = jwt.verify(token, env.jwt.accessSecret, {
+      algorithms: [env.jwt.algorithm],
+      issuer: env.jwt.issuer,
+      audience: env.jwt.audience,
+    });
+
+    if (!payload.sub || !UUID_REGEX.test(payload.sub)) {
+      return next(new AppError('Invalid token subject', 401, 'INVALID_TOKEN'));
+    }
+
     req.user = {
       id: payload.sub,
       email: payload.email,
+      sessionFamilyId: payload.fid || null,
     };
     req.authTransport = authTransport;
     return next();

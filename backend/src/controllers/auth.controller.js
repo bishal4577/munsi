@@ -1,11 +1,14 @@
 const env = require('../config/env');
 const authService = require('../services/auth.service');
 
-/**
- * Set HttpOnly auth cookies for Web clients + readable CSRF cookie.
- * Mobile clients also receive the tokens in the JSON payload so they can
- * persist them in expo-secure-store.
- */
+function extractRequestContext(req) {
+  return {
+    ipAddress: req.ip || req.socket?.remoteAddress || null,
+    userAgent: req.headers['user-agent'] || null,
+    userId: req.user?.id || null,
+  };
+}
+
 function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
   const baseCookieOptions = {
     httpOnly: true,
@@ -16,15 +19,14 @@ function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
 
   res.cookie('munsi_access_token', accessToken, {
     ...baseCookieOptions,
-    maxAge: 15 * 60 * 1000, // 15 minutes
+    maxAge: 15 * 60 * 1000,
   });
 
   res.cookie('munsi_refresh_token', refreshToken, {
     ...baseCookieOptions,
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
-  // Readable by Web JS so Axios can echo it in the X-CSRF-Token header
   res.cookie('munsi_csrf_token', csrfToken, {
     httpOnly: false,
     secure: env.isDeployed,
@@ -47,7 +49,7 @@ function clearAuthCookies(res) {
 
 async function register(req, res, next) {
   try {
-    const result = await authService.register(req.body);
+    const result = await authService.register(req.body, extractRequestContext(req));
     setAuthCookies(res, result);
     res.status(201).json({
       success: true,
@@ -64,7 +66,7 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const result = await authService.login(req.body);
+    const result = await authService.login(req.body, extractRequestContext(req));
     setAuthCookies(res, result);
     res.status(200).json({
       success: true,
@@ -84,7 +86,7 @@ async function refresh(req, res, next) {
     const rawRefreshToken =
       (req.body && req.body.refreshToken) || (req.cookies && req.cookies.munsi_refresh_token);
 
-    const result = await authService.refreshSession(rawRefreshToken);
+    const result = await authService.refreshSession(rawRefreshToken, extractRequestContext(req));
     setAuthCookies(res, result);
     res.status(200).json({
       success: true,
@@ -104,7 +106,7 @@ async function logout(req, res, next) {
     const rawRefreshToken =
       (req.body && req.body.refreshToken) || (req.cookies && req.cookies.munsi_refresh_token);
 
-    await authService.logout(rawRefreshToken);
+    await authService.logout(rawRefreshToken, extractRequestContext(req));
     clearAuthCookies(res);
     res.status(200).json({
       success: true,
@@ -118,10 +120,7 @@ async function logout(req, res, next) {
 async function me(req, res, next) {
   try {
     const user = await authService.getCurrentUser(req.user.id);
-    res.status(200).json({
-      success: true,
-      data: { user },
-    });
+    res.status(200).json({ success: true, data: { user } });
   } catch (error) {
     next(error);
   }
@@ -130,10 +129,7 @@ async function me(req, res, next) {
 async function updateProfile(req, res, next) {
   try {
     const user = await authService.updateProfile(req.user.id, req.body);
-    res.status(200).json({
-      success: true,
-      data: { user },
-    });
+    res.status(200).json({ success: true, data: { user } });
   } catch (error) {
     next(error);
   }
@@ -142,10 +138,7 @@ async function updateProfile(req, res, next) {
 async function verifyEmail(req, res, next) {
   try {
     await authService.verifyEmail(req.body.token);
-    res.status(200).json({
-      success: true,
-      message: 'Email verified successfully',
-    });
+    res.status(200).json({ success: true, message: 'Email verified successfully' });
   } catch (error) {
     next(error);
   }
@@ -153,7 +146,7 @@ async function verifyEmail(req, res, next) {
 
 async function forgotPassword(req, res, next) {
   try {
-    await authService.forgotPassword(req.body.email);
+    await authService.forgotPassword(req.body.email, extractRequestContext(req));
     res.status(200).json({
       success: true,
       message: 'If an account with that email exists, a password reset link has been sent.',
@@ -165,11 +158,8 @@ async function forgotPassword(req, res, next) {
 
 async function resetPassword(req, res, next) {
   try {
-    await authService.resetPassword(req.body);
-    res.status(200).json({
-      success: true,
-      message: 'Password reset successfully',
-    });
+    await authService.resetPassword(req.body, extractRequestContext(req));
+    res.status(200).json({ success: true, message: 'Password reset successfully' });
   } catch (error) {
     next(error);
   }
@@ -177,12 +167,75 @@ async function resetPassword(req, res, next) {
 
 async function changePassword(req, res, next) {
   try {
-    await authService.changePassword(req.user.id, req.body);
+    await authService.changePassword(req.user.id, req.body, extractRequestContext(req));
     clearAuthCookies(res);
     res.status(200).json({
       success: true,
       message: 'Password changed successfully. Please sign in again.',
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function setupMfa(req, res, next) {
+  try {
+    const result = await authService.setupMfa(req.user.id);
+    res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function enableMfa(req, res, next) {
+  try {
+    const result = await authService.enableMfa(
+      req.user.id,
+      req.body.code,
+      extractRequestContext(req)
+    );
+    res.status(200).json({
+      success: true,
+      message: 'MFA enabled. Store your recovery codes securely.',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function disableMfa(req, res, next) {
+  try {
+    await authService.disableMfa(req.user.id, req.body, extractRequestContext(req));
+    res.status(200).json({ success: true, message: 'MFA disabled successfully' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function listSessions(req, res, next) {
+  try {
+    const sessions = await authService.listSessions(req.user.id, req.user.sessionFamilyId);
+    res.status(200).json({ success: true, data: { sessions } });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function revokeSession(req, res, next) {
+  try {
+    await authService.revokeSession(req.user.id, req.params.id, extractRequestContext(req));
+    res.status(200).json({ success: true, message: 'Session revoked' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function revokeAllSessions(req, res, next) {
+  try {
+    await authService.revokeAllSessions(req.user.id, extractRequestContext(req));
+    clearAuthCookies(res);
+    res.status(200).json({ success: true, message: 'All sessions revoked' });
   } catch (error) {
     next(error);
   }
@@ -199,4 +252,10 @@ module.exports = {
   forgotPassword,
   resetPassword,
   changePassword,
+  setupMfa,
+  enableMfa,
+  disableMfa,
+  listSessions,
+  revokeSession,
+  revokeAllSessions,
 };

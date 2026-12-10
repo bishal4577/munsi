@@ -2,6 +2,7 @@ const express = require('express');
 const authController = require('../controllers/auth.controller');
 const authenticate = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
+const { uuidParamSchema } = require('../validators/common.validator');
 const {
   registerSchema,
   loginSchema,
@@ -11,19 +12,12 @@ const {
   resetPasswordSchema,
   changePasswordSchema,
   updateProfileSchema,
+  mfaVerifySchema,
+  mfaDisableSchema,
 } = require('../validators/auth.validator');
 
 const router = express.Router();
 
-/**
- * Auth Routes (/api/v1/auth)
- *
- * Middleware Order Note (Intermediate):
- * 1. Public routes validate request payloads with `validate(schema)` BEFORE
- *    invoking the controller.
- * 2. Protected routes (`/me`, `/profile`, `/change-password`) run `authenticate`
- *    BEFORE `validate(...)` and the controller, ensuring `req.user` is populated.
- */
 router.post('/register', validate(registerSchema), authController.register);
 router.post('/login', validate(loginSchema), authController.login);
 router.post('/refresh', validate(refreshSchema), authController.refresh);
@@ -40,5 +34,20 @@ router.put(
   validate(changePasswordSchema),
   authController.changePassword
 );
+
+// MFA (Optional TOTP + Recovery Codes)
+router.post('/mfa/setup', authenticate, authController.setupMfa);
+router.post('/mfa/enable', authenticate, validate(mfaVerifySchema), authController.enableMfa);
+router.post('/mfa/disable', authenticate, validate(mfaDisableSchema), authController.disableMfa);
+
+// Active Session Management
+router.get('/sessions', authenticate, authController.listSessions);
+router.delete(
+  '/sessions/:id',
+  authenticate,
+  validate(uuidParamSchema, 'params'),
+  authController.revokeSession
+);
+router.delete('/sessions', authenticate, authController.revokeAllSessions);
 
 module.exports = router;
