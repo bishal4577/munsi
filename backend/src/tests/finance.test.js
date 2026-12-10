@@ -38,10 +38,16 @@ describe('Stage 3 Financial APIs', () => {
   const recordId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
   const tokenA = jwt.sign({ email: 'usera@munsi.local' }, env.jwt.accessSecret, {
+    algorithm: env.jwt.algorithm,
+    issuer: env.jwt.issuer,
+    audience: env.jwt.audience,
     subject: userAId,
     expiresIn: '15m',
   });
   const tokenB = jwt.sign({ email: 'userb@munsi.local' }, env.jwt.accessSecret, {
+    algorithm: env.jwt.algorithm,
+    issuer: env.jwt.issuer,
+    audience: env.jwt.audience,
     subject: userBId,
     expiresIn: '15m',
   });

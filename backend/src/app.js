@@ -20,6 +20,7 @@ const categoryRoutes = require('./routes/category.routes');
 const reportRoutes = require('./routes/report.routes');
 const settingsRoutes = require('./routes/settings.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const securityRoutes = require('./routes/security.routes');
 
 const app = express();
 
@@ -33,8 +34,23 @@ app.set('trust proxy', 1);
  *    sanitized, parsed, and checked consistently.
  * ========================================================================== */
 
-// Sets secure HTTP response headers (XSS, clickjacking, MIME-sniffing protection)
-app.use(helmet());
+// Sets secure HTTP response headers (XSS, clickjacking, MIME-sniffing, HSTS, referrer)
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'no-referrer' },
+    hsts: env.isDeployed
+      ? { maxAge: 31536000, includeSubDomains: true, preload: false }
+      : false,
+  })
+);
 
 function isOriginAllowed(origin, allowedList) {
   if (!origin) return true;
@@ -117,6 +133,7 @@ app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/settings', settingsRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
+app.use('/api/v1/security', securityRoutes);
 
 /* ============================================================================
  * 5. 404 FALLBACK & CENTRALIZED ERROR HANDLER

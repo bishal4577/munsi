@@ -24,10 +24,10 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
-    "nodemailer": "^6.10.0",
+    "nodemailer": "^10.6.6",
     "pdfkit": "^0.21.0",
     "pg": "^8.13.3",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "eslint": "^9.20.0",

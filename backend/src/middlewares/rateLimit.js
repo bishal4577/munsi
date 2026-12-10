@@ -1,4 +1,5 @@
 const env = require('../config/env');
+const detectionService = require('../security/detection/detection.service');
 
 /**
  * Lightweight in-memory fixed-window rate limiter middleware.
@@ -37,6 +38,17 @@ function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 300, code = 'RATE_
     res.setHeader('X-RateLimit-Remaining', String(Math.max(0, max - entry.count)));
 
     if (entry.count > max) {
+      detectionService
+        .processSecuritySignal({
+          ruleKey: 'RATE_LIMIT_ABUSE',
+          userId: req.user?.id || null,
+          ipAddress: clientIp,
+          userAgent: req.get?.('user-agent') || null,
+          resourceType: req.baseUrl || req.path || null,
+          outcome: 'blocked',
+        })
+        .catch(() => {});
+
       return res.status(429).json({
         success: false,
         code,
