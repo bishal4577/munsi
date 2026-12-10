@@ -28,7 +28,8 @@ function verifyCsrf(req, res, next) {
     return next();
   }
 
-  if (CSRF_EXEMPT_PATHS.has(req.path)) {
+  const normalizedPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  if (CSRF_EXEMPT_PATHS.has(normalizedPath)) {
     return next();
   }
 

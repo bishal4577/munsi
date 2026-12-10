@@ -34,6 +34,35 @@ describe('Web HTTP Client Security', () => {
     expect(passedConfig.headers['X-CSRF-Token']).toBe('csrf-sample-token-123');
   });
 
+  it('captures X-CSRF-Token from response headers for cross-origin requests when document.cookie is empty', async () => {
+    const adapterSpy = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { success: true, data: { user: { id: 'u1' } } },
+        status: 200,
+        statusText: 'OK',
+        headers: { 'x-csrf-token': 'cross-origin-csrf-456' },
+        config: { url: '/auth/me' },
+      })
+      .mockResolvedValueOnce({
+        data: { success: true },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: { url: '/auth/change-password' },
+      });
+
+    await httpClient.get('/auth/me', { adapter: adapterSpy });
+    await httpClient.put(
+      '/auth/change-password',
+      { currentPassword: 'old', newPassword: 'newpassword123' },
+      { adapter: adapterSpy }
+    );
+
+    const putConfig = adapterSpy.mock.calls[1][0];
+    expect(putConfig.headers['X-CSRF-Token']).toBe('cross-origin-csrf-456');
+  });
+
   it('never attaches Authorization Bearer from localStorage', async () => {
     localStorage.setItem('accessToken', 'should-not-be-used');
     const adapterSpy = vi.fn().mockResolvedValue({
